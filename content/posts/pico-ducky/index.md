@@ -58,11 +58,13 @@ After that the ducky is out and everything runs by itself. BadUSB is a real atta
 
 ## What took the most time
 
-Not the attack chain, and not the cloud listener. My project report files the changing-IP problem under "difficulties faced", and it is a real one. But what ate the most time was making the Pico behave as a keyboard in the first place: one that types on the right layout and never drops a character.
+Not the attack chain, and not the cloud listener. My project report files the changing-IP problem under "difficulties faced", and it is a real one. But what ate the most time was making the Pico behave as a keyboard in the first place: one that types on the right layout, never drops a character, and doubles as a flash drive when you need to edit it.
 
 **The layout.** A USB HID keyboard doesn't send characters, it sends scancodes, and the character-to-scancode mapping lives in the device. The firmware carries two ASCII-to-keycode tables (QWERTY with numpad, and French/AZERTY with numpad), and a long press switches between them. The Pico cannot ask the host which layout it's using, so both tables have to be right, punctuation and numpad included.
 
 **The speed.** There are two knobs here. The delay between keys has to be slow enough that the host never drops a keystroke mid-payload, and fast enough that the superhuman-typing trick survives; it got tuned by hand until a 259-character payload went through intact. The overall injection time is the other knob, and it's what the benchmark above measures.
+
+**The mass storage trick.** Editing a payload by recompiling and reflashing is a miserable loop, so the firmware can also show up as a USB flash drive (the setup mode above). Getting that same $4 chip to play two USB personalities (HID keyboard and mass storage) and switch between them without confusing the host took real time. There's a whole `msc.ino` in the repo for it.
 
 ## The other problem
 
@@ -76,6 +78,6 @@ During development I used harmless payloads (one changes the desktop wallpaper, 
 
 - A $4 microcontroller plus 200 lines of C++ reproduces most of what a $200 Rubber Ducky does.
 - I picked C++ because of the benchmark, not because it was fun.
-- The hard part was never the idea or the cloud. It was making a $4 chip type every character, on any layout, without dropping one.
+- The hard part was never the idea or the cloud. It was making a $4 chip type every character, on any layout, without dropping one, and to double as a flash drive when you need to edit it.
 
 The full report, schematic and code are in the [pico-ducky repository](https://github.com/MedAziz218/pico-ducky).
