@@ -18,26 +18,9 @@ A Rubber Ducky re-imagined on a Raspberry Pi Pico W, in C++: up to three injecta
 
 [Code](https://github.com/MedAziz218/pico-ducky) · [Read the full write-up →](/posts/pico-ducky/)
 
-### Stock-Manager 📦
-
-![Stock-Manager main menu](stock-manager.png)
-
-A friendly CLI that helps store owners manage their stock: enter and edit products, track levels, and keep a full history of every operation — all persisted to CSV. Built with a team, and it has a live demo site.
-
-**`C` `CLI`**
-
-[Code](https://github.com/MedAziz218/Stock-Manager) · [Live site](https://medaziz218.github.io/Stock-Manager/)
-
-### meta-stereolabs 📷
-
-A Yocto layer that brings **Stereolabs ZED stereo cameras** to NVIDIA Jetson boards: ZED SDK, `pyzed`, and the ZED ROS 2 wrapper on top of `meta-tegra`. Depth vision for robotics, packaged so any Yocto image can pick it up with one `IMAGE_INSTALL` line.
-
-**`BitBake` `Yocto` `ROS 2`**
-
-[Code](https://github.com/MedAziz218/meta-stereolabs)
-
 ## Embedded Linux & Yocto
 
+- **[meta-stereolabs](https://github.com/MedAziz218/meta-stereolabs)** — a Yocto layer bringing **Stereolabs ZED stereo cameras** to NVIDIA Jetson boards: ZED SDK, `pyzed`, and the ZED ROS 2 wrapper on top of `meta-tegra`. `BitBake` `Yocto` `ROS 2`
 - **[jetson-image](https://github.com/MedAziz218/jetson-image)** — minimalist Ubuntu images for the NVIDIA Jetson family (Nano, Orin, Xavier), built with Podman and `just`. The official images are heavy; these save disk and memory on the boards. `Yocto-adjacent` `L4T 32.x–36.x`
 - **[linux-jammy-nvidia-tegra](https://github.com/MedAziz218/linux-jammy-nvidia-tegra)** — OE4T's Jetson kernel with a branch carrying **PREEMPT_RT** patches, for real-time experiments. `Linux kernel` `RT`
 - **[yocto-from-scratch](https://github.com/MedAziz218/yocto-from-scratch)** — my structured path through Yocto, from the basics up.
@@ -57,6 +40,7 @@ A Yocto layer that brings **Stereolabs ZED stereo cameras** to NVIDIA Jetson boa
 
 ## Tools & experiments
 
+- **[Stock-Manager](https://github.com/MedAziz218/Stock-Manager)** — a friendly CLI that helps store owners manage their stock: products, levels, and a full history of every operation, all persisted to CSV. Built with a team. [Live site](https://medaziz218.github.io/Stock-Manager/) · `C`
 - **[reelbox](https://github.com/MedAziz218/reelbox)** — a self-hosted reel inbox: drop a link in, get transcript, frames, on-screen text, and a summary out, stored as a folder any agent can read. `Python`
 - **[rust_llm_server](https://github.com/MedAziz218/rust_llm_server)** — a small Rust HTTP server for local LLM model lifecycle, with [llm-engine-packages](https://github.com/MedAziz218/llm-engine-packages) hosting its engine archives. `Rust`
 - **[cses-solutions](https://github.com/MedAziz218/cses-solutions)** — my solutions to the CSES Problem Set, with tooling for local testing. `Python`
