@@ -30,7 +30,7 @@ The software choice was less obvious. MicroPython is the usual way to program a 
 | MicroPython | ~5 seconds |
 | Arduino / C++ | ~2 seconds |
 
-Five seconds is long enough for someone to look over and wonder what happened; two is not. That's why the speed mattered. C++ also made the custom behavior below (multiple payloads, layout switching, an editable config file) easier to implement.
+Five seconds is long enough for someone to look over and wonder what happened; two is not. That's why the overall injection time mattered. C++ also made the custom behavior below (multiple payloads, layout switching, an editable config file) easier to implement.
 
 ## What it can do
 
@@ -42,7 +42,7 @@ The firmware ([source on GitHub](https://github.com/MedAziz218/pico-ducky)) supp
 
 ![Pico Ducky injecting a payload](demo.gif)
 
-Injection works by typing into the victim's Run Command window (Win+R). It's quiet and works over whatever is on screen, but it assumes Run isn't disabled by policy, and it doesn't solve keyboard layout. That's problem two.
+Injection works by typing into the victim's Run Command window (Win+R). It's quiet and works over whatever is on screen, but it assumes Run isn't disabled by policy, and it doesn't solve keyboard layout, which is its own fight, below.
 
 ## The full attack: a reverse shell from the cloud
 
@@ -56,13 +56,17 @@ Typing commands is nice, but the real goal was persistent access. The chain look
 
 After that the ducky is out and everything runs by itself. BadUSB is a real attack though, so use it only on hardware you own or are authorized to test.
 
-## The hardest problems
+## What took the most time
 
-My project report has a "difficulties faced" section with exactly one entry: the first one below. The keyboard-layout problem isn't in there. I found it when I first tried the ducky on an AZERTY machine.
+Not the attack chain, and not the cloud listener. My project report files the changing-IP problem under "difficulties faced", and it is a real one. But what ate the most time was making the Pico behave as a keyboard in the first place: one that types on the right layout and never drops a character.
+
+**The layout.** A USB HID keyboard doesn't send characters, it sends scancodes, and the character-to-scancode mapping lives in the device. The firmware carries two ASCII-to-keycode tables (QWERTY with numpad, and French/AZERTY with numpad), and a long press switches between them. The Pico cannot ask the host which layout it's using, so both tables have to be right, punctuation and numpad included.
+
+**The speed.** There are two knobs here. The delay between keys has to be slow enough that the host never drops a keystroke mid-payload, and fast enough that the superhuman-typing trick survives; it got tuned by hand until a 259-character payload went through intact. The overall injection time is the other knob, and it's what the benchmark above measures.
+
+## The other problem
 
 **The attacker's IP keeps changing.** A reverse shell needs a stable address to call home, and a laptop on hotel Wi-Fi doesn't have one. That's what the VM is for. The setup-mode flash drive is the fallback for the rare case the payload itself must change.
-
-**The victim's keyboard layout is unknown.** A ducky that types `calc` on an AZERTY machine types something else entirely, and the Pico cannot detect the host's layout. The fix is cheap in hardware: a long press toggles QWERTY and AZERTY on the device, at the cost of one button press before the attack.
 
 ## Testing
 
@@ -72,6 +76,6 @@ During development I used harmless payloads (one changes the desktop wallpaper, 
 
 - A $4 microcontroller plus 200 lines of C++ reproduces most of what a $200 Rubber Ducky does.
 - I picked C++ because of the benchmark, not because it was fun.
-- The hard parts were never the HID typing. They were where the shell calls home and what keyboard layout the victim has.
+- The hard part was never the idea or the cloud. It was making a $4 chip type every character, on any layout, without dropping one.
 
 The full report, schematic and code are in the [pico-ducky repository](https://github.com/MedAziz218/pico-ducky).
