@@ -32,7 +32,7 @@ The software choice was less obvious. MicroPython is the usual way to program a 
 | MicroPython | ~5 seconds |
 | Arduino / C++ | ~2 seconds |
 
-That difference is the whole point of a ducky: the payload should feel like the victim's own hands were on the keyboard. C++ also made the custom behavior below — multiple payloads, layout switching, an editable config file — much easier to implement.
+That difference is the point: five seconds is long enough for someone to glance over and wonder; two is not. C++ also made the custom behavior below — multiple payloads, layout switching, an editable config file — much easier to implement.
 
 ## What it can do
 
@@ -44,7 +44,7 @@ The firmware ([source on GitHub](https://github.com/MedAziz218/pico-ducky)) supp
 
 ![Pico Ducky injecting a payload](demo.gif)
 
-Injection works by typing into the victim's *Run Command* window (Win+R), which keeps the technique quiet and layout-independent enough to survive most locked-down Windows machines.
+Injection works by typing into the victim's *Run Command* window (Win+R): quiet, and it works over whatever happens to be on screen — but it assumes Run isn't disabled by policy, and it doesn't solve keyboard layout. That's problem two.
 
 ## The full attack: a reverse shell from the cloud
 
@@ -56,17 +56,17 @@ Typing commands is nice, but the real goal was persistent access. The chain look
 4. The listener is an **Azure VM** with a static IP, always on.
 5. From anywhere, SSH into the Azure VM and use the shell it holds on the victim.
 
-Pull the ducky out and walk away — everything after step 2 runs by itself.
+Pull the ducky out and walk away — everything after step 2 runs by itself. BadUSB is a real attack, though: use it only on hardware you own or are authorized to test.
 
 ## Two problems worth writing about
 
-**The attacker's IP keeps changing.** A reverse shell needs a stable address to call home, and my laptop on hotel Wi-Fi did not have one. Two fixes stacked: the Azure VM gave us a permanent, always-on endpoint with a static IP (so payloads never needed rewriting), and the firmware made payload edits trivial via the setup-mode flash drive for the cases where they did.
+**The attacker's IP keeps changing.** A reverse shell needs a stable address to call home, and a laptop on hotel Wi-Fi doesn't have one — hence the VM. The setup-mode flash drive is the fallback for the rare case the payload itself must change.
 
 **The victim's keyboard layout is unknown.** A ducky that types `calc` on an AZERTY machine types something else entirely, and the Pico cannot detect the host's layout. The fix is hardware-cheap: a long press toggles QWERTY ↔ AZERTY on the device itself, at the cost of one button gesture before the attack.
 
 ## Testing
 
-During development I used harmless payloads — one changes the desktop wallpaper, one opens the calculator — so every failed flash was obvious without side effects. The final attack chain was validated end-to-end in virtual machines before the demo.
+During development I used harmless payloads — one changes the desktop wallpaper, one opens the calculator — so every failed flash was obvious without side effects. The final attack chain was validated end-to-end in virtual machines — never on a machine I didn't own.
 
 ## Takeaways
 
