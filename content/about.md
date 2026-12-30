@@ -10,4 +10,4 @@ At Focus Corporation I build Yocto-based embedded Linux images for a robotic sys
 
 Off the clock I build small things, mostly microcontroller and embedded Linux experiments. Some of them end up written up here. The [Pico Ducky post](/posts/pico-ducky/) is the most fun one, and the [projects page](/projects/) lists the rest.
 
-[GitHub](https://github.com/MedAziz218) · [LinkedIn](https://www.linkedin.com/in/mohamed-aziz-lahdheri-09489a263) · [Email](mailto:mohamedaziz.lahdheri@ensi-uma.tn)
+[GitHub](https://github.com/MedAziz218) · [LinkedIn](https://www.linkedin.com/in/mohamed-aziz-lahdheri-09489a263) · [Email](mailto:mohamedaziz.lahdheri@gmail.com)
