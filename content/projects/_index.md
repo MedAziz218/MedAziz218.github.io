@@ -41,7 +41,7 @@ A Rubber Ducky re-imagined on a Raspberry Pi Pico W, in C++: up to three injecta
 ## Tools & experiments
 
 - **[Stock-Manager](https://github.com/MedAziz218/Stock-Manager)** — a friendly CLI that helps store owners manage their stock: products, levels, and a full history of every operation, all persisted to CSV. Built with a team. [Live site](https://medaziz218.github.io/Stock-Manager/) · `C`
-- **[reelbox](https://github.com/MedAziz218/reelbox)** — a self-hosted reel inbox: drop a link in, get transcript, frames, on-screen text, and a summary out, stored as a folder any agent can read. `Python`
+- **[reelbox](https://github.com/MedAziz218/reelbox)** — a self-hosted reel inbox: drop a link in, get transcript, frames, on-screen text, and a summary out, stored as a folder any agent can read. [Read the full write-up →](/posts/reelbox/) `Python`
 - **[rust_llm_server](https://github.com/MedAziz218/rust_llm_server)** — a small Rust HTTP server for local LLM model lifecycle, with [llm-engine-packages](https://github.com/MedAziz218/llm-engine-packages) hosting its engine archives. `Rust`
 - **[cses-solutions](https://github.com/MedAziz218/cses-solutions)** — my solutions to the CSES Problem Set, with tooling for local testing. `Python`
 - **[php-authentication-system](https://github.com/MedAziz218/php-authentication-system)** — PHP login and signup with email verification; the most-starred repo on my GitHub. `PHP`
