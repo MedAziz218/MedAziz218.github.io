@@ -4,11 +4,11 @@ Each post lives in its own folder under `content/posts/`, with an `index.md` fil
 
 Create a draft from the project directory:
 
-```powershell
+```bash
 hugo new content posts/my-first-post/index.md
 ```
 
-In this workspace Hugo is installed locally; use `../../work/hugo-compatible/hugo.exe` in place of `hugo` if it is not on your PATH.
+Hugo is installed on this machine (`hugo` is on your PATH).
 
 A post looks like this:
 
