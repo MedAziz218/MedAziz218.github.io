@@ -1,1 +1,33 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Mohamed Aziz Lahdheri</title><link>https://medaziz218.github.io/</link><description>Recent content on Mohamed Aziz Lahdheri</description><generator>Hugo -- gohugo.io</generator><language>en</language><copyright>© 2026 Mohamed Aziz Lahdheri</copyright><atom:link href="https://medaziz218.github.io/index.xml" rel="self" type="application/rss+xml"/><item><title>About</title><link>https://medaziz218.github.io/about/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://medaziz218.github.io/about/</guid><description>&lt;p&gt;I&amp;rsquo;m Aziz. This is my home for projects and writing: practical guides, tutorials, and personal experiences.&lt;/p&gt;&#10;&lt;p&gt;Find my public projects on &lt;a href="https://github.com/MedAziz218" target="_blank" rel="noreferrer"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;</description></item></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Mohamed Aziz Lahdheri</title>
+    <link>http://localhost:1313/</link>
+    <description>Recent content on Mohamed Aziz Lahdheri</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en</language>
+    <copyright>© 2026 Mohamed Aziz Lahdheri</copyright>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="http://localhost:1313/index.xml" rel="self" type="application/rss+xml" />
+    
+    <item>
+      <title>Pico Ducky: a BadUSB rubber ducky on a Pico W</title>
+      <link>http://localhost:1313/posts/pico-ducky/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      
+      <guid>http://localhost:1313/posts/pico-ducky/</guid>
+      <description>Building my own Rubber Ducky from a Raspberry Pi Pico W: USB HID injection, a reverse shell attack, and the problems that shaped the design.</description>
+      <media:content xmlns:media="http://search.yahoo.com/mrss/" url="http://localhost:1313/posts/pico-ducky/feature.png" />
+    </item>
+    
+    <item>
+      <title>About</title>
+      <link>http://localhost:1313/about/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      
+      <guid>http://localhost:1313/about/</guid>
+      <description>&lt;p&gt;I&amp;rsquo;m Mohamed Aziz Lahdheri, a computer engineering student at the &lt;strong&gt;National School of Computer Science (ENSI)&lt;/strong&gt;, University of Manouba, Tunisia.&lt;/p&gt;&#xA;&lt;p&gt;I like the places where code meets hardware. Most of my projects live in one of three zones:&lt;/p&gt;</description>
+      
+    </item>
+    
+  </channel>
+</rss>

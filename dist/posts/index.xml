@@ -1,1 +1,23 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on Mohamed Aziz Lahdheri</title><link>https://medaziz218.github.io/posts/</link><description>Recent content in Posts on Mohamed Aziz Lahdheri</description><generator>Hugo -- gohugo.io</generator><language>en</language><copyright>© 2026 Mohamed Aziz Lahdheri</copyright><atom:link href="https://medaziz218.github.io/posts/index.xml" rel="self" type="application/rss+xml"/></channel></rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Posts on Mohamed Aziz Lahdheri</title>
+    <link>http://localhost:1313/posts/</link>
+    <description>Recent content in Posts on Mohamed Aziz Lahdheri</description>
+    <generator>Hugo -- gohugo.io</generator>
+    <language>en</language>
+    <copyright>© 2026 Mohamed Aziz Lahdheri</copyright>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="http://localhost:1313/posts/index.xml" rel="self" type="application/rss+xml" />
+    
+    <item>
+      <title>Pico Ducky: a BadUSB rubber ducky on a Pico W</title>
+      <link>http://localhost:1313/posts/pico-ducky/</link>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      
+      <guid>http://localhost:1313/posts/pico-ducky/</guid>
+      <description>Building my own Rubber Ducky from a Raspberry Pi Pico W: USB HID injection, a reverse shell attack, and the problems that shaped the design.</description>
+      <media:content xmlns:media="http://search.yahoo.com/mrss/" url="http://localhost:1313/posts/pico-ducky/feature.png" />
+    </item>
+    
+  </channel>
+</rss>
