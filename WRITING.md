@@ -31,7 +31,7 @@ Write Markdown here, including code blocks and images.
 
 Use categories for Tutorial, Guide, Project notes, or Experience, and tags for related technologies or topics. Hugo automatically generates the tag and category pages. Blowfish adds reading time, a table of contents, code highlighting, search, and a light/dark switch.
 
-Preview drafts with `hugo server -D`. Set `draft: false` when ready, then build with `hugo --minify`. Building updates `dist/`; publishing is a separate step.
+Preview drafts with `hugo server -D`. Set `draft: false` when ready, then build with `hugo --minify`. Building updates `dist/`, which is gitignored; CI rebuilds it on push to `main`, so publishing is just `git push`.
 
 For an image beside `index.md`, use `![Description](photo.jpg)`. Naming a suitable image `feature.jpg` makes it the post's featured image in Blowfish.
 
