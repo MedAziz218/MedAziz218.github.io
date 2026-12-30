@@ -56,7 +56,9 @@ Typing commands is nice, but the real goal was persistent access. The chain look
 
 After that the ducky is out and everything runs by itself. BadUSB is a real attack though, so use it only on hardware you own or are authorized to test.
 
-## Two problems worth writing about
+## The hardest problems
+
+My project report has a "difficulties faced" section with exactly one entry: the first one below. The keyboard-layout problem isn't in there. I found it when I first tried the ducky on an AZERTY machine.
 
 **The attacker's IP keeps changing.** A reverse shell needs a stable address to call home, and a laptop on hotel Wi-Fi doesn't have one. That's what the VM is for. The setup-mode flash drive is the fallback for the rare case the payload itself must change.
 
