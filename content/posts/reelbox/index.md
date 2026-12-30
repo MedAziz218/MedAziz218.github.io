@@ -2,7 +2,7 @@
 title: "reelbox: the reel inbox your agent can actually read"
 slug: reelbox
 date: 2026-12-30
-draft: false
+draft: true
 summary: "A self-hosted inbox for saved reels: link in, plain folder out. Transcript, on-screen text, frames and a summary that any agent (or human) can read, with no server, protocol or account."
 tags: ["python", "whisper", "yt-dlp", "agents", "self-hosted"]
 categories: ["Project notes"]

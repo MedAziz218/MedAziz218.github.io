@@ -35,5 +35,5 @@ Preview drafts with `hugo server -D`. Set `draft: false` when ready, then build 
 
 For an image beside `index.md`, use `![Description](photo.jpg)`. Naming a suitable image `feature.jpg` makes it the post's featured image in Blowfish.
 
-Edit `content/about.md` for your biography and `content/projects/_index.md` for projects. Theme settings are in `config/_default/`. Your updated work biography and first post are still pending.
+Edit `content/about.md` for your biography and `content/projects/_index.md` for projects. Theme settings are in `config/_default/`.
 
