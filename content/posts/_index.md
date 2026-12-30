@@ -1,4 +1,4 @@
 ---
 title: "Posts"
 ---
-Tutorials, guides, project write-ups, and personal experiences.
+Project notes and write-ups.

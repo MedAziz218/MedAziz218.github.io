@@ -14,7 +14,7 @@ I save a lot of reels: recipes, tricks, a demo of something I'll definitely use 
 
 Folders are the one interface every tool already speaks. There's no server to run and no schema to version; the files themselves are the interface. Point Claude, Codex, pi or any agent at the repo and it reads `AGENTS.md` as its instructions: what the catalog is, how a record is shaped, what it can do with them. When I want to remember why I saved something, I read the exact same files.
 
-The later additions (an agent skill, an HTTP serve for remote access) are just read-only views on the same folder. That was the point: pick the storage format once, and let everything else read it.
+The later additions (an agent skill, an HTTP serve for remote access) are just read-only views on the same folder.
 
 ## One command in, one record out
 
@@ -41,13 +41,11 @@ reels/<date-slug>/
 
 Duplicates are deduped by URL. Failures get recorded too, so a broken link leaves a trace instead of vanishing.
 
-## The moment the folder won
+## When the frames beat the API
 
 Fast cuts defeat whisper. Some reels come back with a half-garbled transcript, and a hosted inbox service can't do much about it. Here the frame jpgs sit right next to the transcript, so the agent can look at the video and fix the record.
 
 We ran a blind A/B against a hosted reel-inbox service on the same reels: the folder version caught and repaired a corrupted transcript using the frames. The API version couldn't, because the API never had eyes.
-
-That's the whole idea: keep the evidence, not just the extraction.
 
 ## What it costs
 

@@ -17,7 +17,7 @@ A *Rubber Ducky* is the famous "malicious USB" tool: plug it into a machine and 
 
 USB devices can be reprogrammed to impersonate other devices. A *BadUSB* exploits this: a device disguised as an ordinary peripheral (a keyboard, say) quietly runs commands on whatever it is plugged into. The Rubber Ducky, the Flipper Zero and the Pico Ducky all live in this category.
 
-The attack model matters: BadUSB needs physical access. Anyone who can plug something into a machine for a few seconds owns that machine's keyboard, which is most of its trust.
+The attack model matters: BadUSB needs physical access. Anyone who can plug something into a machine for a few seconds owns that machine's keyboard.
 
 ## Why the Pico W, and why C++
 
@@ -28,9 +28,9 @@ The software choice was less obvious. I started in MicroPython, the usual way to
 | Framework | Time to inject a 259-character payload |
 |---|---|
 | MicroPython | ~5 seconds |
-| Arduino / C++ | ~2 seconds |
+| Arduino / C++ | ~2 seconds (throttled; raw C++ dropped keystrokes) |
 
-C++ also made the custom behavior below (multiple payloads, layout switching, an editable config file) easier to implement. It also arrived with a surprise: the Pico turned out to be too fast for some hosts, which is its own fight, below.
+C++ made the custom behavior below (multiple payloads, layout switching, an editable config file) easier to implement, and it gave me the per-key control the throttle needs. It also arrived with a surprise: at raw speed the Pico was too fast for some hosts.
 
 ## What it can do
 
@@ -60,15 +60,21 @@ After that the ducky is out and everything runs by itself. BadUSB is a real atta
 
 Not the attack chain, and not the cloud listener. My project report files the changing-IP problem under "difficulties faced", and it is a real one. But what ate the most time was making the Pico behave as a keyboard in the first place: one that types on the right layout, never drops a character, and doubles as a flash drive when you need to edit it.
 
-**The layout.** A USB HID keyboard doesn't send characters, it sends scancodes, and the character-to-scancode mapping lives in the device. The firmware carries two ASCII-to-keycode tables (QWERTY with numpad, and French/AZERTY with numpad), and a long press switches between them. The Pico cannot ask the host which layout it's using, so both tables have to be right, punctuation and numpad included.
+### The layout
 
-**The speed.** Two ways to be wrong. MicroPython's ~5 seconds is long enough for someone to look over and wonder what happened. C++ ran the other way: at raw speed the victim machine dropped keystrokes mid-payload. The shipped firmware sits between the two errors: a per-key delay tuned by hand until a 259-character payload went through intact, which is what the ~2 seconds in the table above measures. Fast enough to look superhuman, slow enough that nothing is lost.
+A USB HID keyboard doesn't send characters, it sends scancodes, and the character-to-scancode mapping lives in the device. The firmware carries two ASCII-to-keycode tables (QWERTY with numpad, and French/AZERTY with numpad), and a long press switches between them. The Pico cannot ask the host which layout it's using, so both tables have to be right, punctuation and numpad included.
 
-**The mass storage trick.** Editing a payload by recompiling and reflashing is a miserable loop, so the firmware can also show up as a USB flash drive (the setup mode above). Getting that same $4 chip to play two USB personalities (HID keyboard and mass storage) and switch between them without confusing the host took real time. There's a whole `msc.ino` in the repo for it.
+### The speed
+
+MicroPython's ~5 seconds is long enough for someone to look over and wonder what happened. C++ ran the other way: at raw speed the victim machine dropped keystrokes mid-payload. The shipped firmware sits between the two errors: a per-key delay tuned by hand until a 259-character payload went through intact, which is what the ~2 seconds in the table above measures.
+
+### The mass storage trick
+
+Editing a payload by recompiling and reflashing is a miserable loop, so the firmware can also show up as a USB flash drive (the setup mode above). Getting that same $4 chip to play two USB personalities (HID keyboard and mass storage) and switch between them without confusing the host took real time. There's a whole `msc.ino` in the repo for it.
 
 ## The other problem
 
-**The attacker's IP keeps changing.** A reverse shell needs a stable address to call home, and a laptop on hotel Wi-Fi doesn't have one. That's what the VM is for. The setup-mode flash drive is the fallback for the rare case the payload itself must change.
+A reverse shell needs a stable address to call home, and a laptop on hotel Wi-Fi doesn't have one. That's what the VM is for. The setup-mode flash drive is the fallback for the rare case the payload itself must change.
 
 ## Testing
 
@@ -78,6 +84,6 @@ During development I used harmless payloads (one changes the desktop wallpaper, 
 
 - A $4 microcontroller plus 200 lines of C++ reproduces most of what a $200 Rubber Ducky does.
 - I started in MicroPython (too slow) and then throttled C++ (too fast). The shipped speed sits between the two errors.
-- The hard part was never the idea or the cloud. It was making a $4 chip type every character, on any layout, without dropping one, and to double as a flash drive when you need to edit it.
+- The hard part was the keyboard: every character on the right layout, without dropping one, plus the flash-drive mode for edits.
 
 The full report, schematic and code are in the [pico-ducky repository](https://github.com/MedAziz218/pico-ducky).

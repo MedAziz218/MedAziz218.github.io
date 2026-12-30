@@ -21,7 +21,7 @@ A Rubber Ducky clone on a Raspberry Pi Pico W, written in C++. It holds up to th
 ## Embedded Linux & Yocto
 
 - **[meta-stereolabs](https://github.com/MedAziz218/meta-stereolabs)**: Yocto layer for Stereolabs ZED stereo cameras on Jetson boards (ZED SDK, pyzed, and the ZED ROS 2 wrapper on top of meta-tegra). `BitBake` `Yocto` `ROS 2`
-- **[jetson-image](https://github.com/MedAziz218/jetson-image)** (fork): minimalist Ubuntu images for Jetson boards, built with Podman and just. The official images are heavy, so these save disk and memory on the board. `Yocto` `L4T 32.x-36.x`
+- **[jetson-image](https://github.com/MedAziz218/jetson-image)** (fork): minimalist Ubuntu images for Jetson boards, built with Podman and just. The official images are heavy, so these save disk and memory on the board. `Ubuntu` `L4T 32.x-36.x`
 - **[linux-jammy-nvidia-tegra](https://github.com/MedAziz218/linux-jammy-nvidia-tegra)**: OE4T's Jetson kernel with a branch carrying PREEMPT_RT patches, for real-time experiments. `Linux kernel` `RT`
 - **[yocto-from-scratch](https://github.com/MedAziz218/yocto-from-scratch)**: my notes and exercises going through Yocto from the basics up.
 
@@ -41,7 +41,7 @@ A Rubber Ducky clone on a Raspberry Pi Pico W, written in C++. It holds up to th
 ## Tools & experiments
 
 - **[Stock-Manager](https://github.com/MedAziz218/Stock-Manager)**: a CLI that helps store owners manage stock: products, levels and a history of every operation, persisted to CSV. Built with a team. [Live site](https://medaziz218.github.io/Stock-Manager/). `C`
-- **[reelbox](https://github.com/MedAziz218/reelbox)**: self-hosted inbox for saved reels: link in, and you get a folder with the transcript, on-screen text, frames and a summary. `Python`
+- **reelbox**: self-hosted inbox for saved reels: link in, and you get a folder with the transcript, on-screen text, frames and a summary. The repo and the write-up are private for now. `Python`
 - **[rust_llm_server](https://github.com/MedAziz218/rust_llm_server)**: a small Rust HTTP server that manages local LLM models; [llm-engine-packages](https://github.com/MedAziz218/llm-engine-packages) hosts its engine archives. `Rust`
 - **[cses-solutions](https://github.com/MedAziz218/cses-solutions)**: my solutions to the CSES Problem Set, with tooling for local testing. `Python`
 - **[php-authentication-system](https://github.com/MedAziz218/php-authentication-system)**: PHP login and signup with email verification; the most-starred repo on my GitHub. `PHP`
