@@ -23,14 +23,14 @@ The attack model matters: BadUSB needs physical access. Anyone who can plug some
 
 The Pico W was the obvious choice because the RP2040 can enumerate as a USB HID device. The microcontroller is the keyboard; no host driver needed.
 
-The software choice was less obvious. MicroPython is the usual way to program a Pico, but after benchmarking payload injection I moved to C++ with the Arduino-Pico core:
+The software choice was less obvious. I started in MicroPython, the usual way to program a Pico, and it was too slow: about five seconds to inject a 259-character payload. So I moved to C++ with the Arduino-Pico core:
 
 | Framework | Time to inject a 259-character payload |
 |---|---|
 | MicroPython | ~5 seconds |
 | Arduino / C++ | ~2 seconds |
 
-Five seconds is long enough for someone to look over and wonder what happened; two is not. That's why the overall injection time mattered. C++ also made the custom behavior below (multiple payloads, layout switching, an editable config file) easier to implement.
+C++ also made the custom behavior below (multiple payloads, layout switching, an editable config file) easier to implement. It also arrived with a surprise: the Pico turned out to be too fast for some hosts, which is its own fight, below.
 
 ## What it can do
 
@@ -62,7 +62,7 @@ Not the attack chain, and not the cloud listener. My project report files the ch
 
 **The layout.** A USB HID keyboard doesn't send characters, it sends scancodes, and the character-to-scancode mapping lives in the device. The firmware carries two ASCII-to-keycode tables (QWERTY with numpad, and French/AZERTY with numpad), and a long press switches between them. The Pico cannot ask the host which layout it's using, so both tables have to be right, punctuation and numpad included.
 
-**The speed.** There are two knobs here. The delay between keys has to be slow enough that the host never drops a keystroke mid-payload, and fast enough that the superhuman-typing trick survives; it got tuned by hand until a 259-character payload went through intact. The overall injection time is the other knob, and it's what the benchmark above measures.
+**The speed.** Two ways to be wrong. MicroPython's ~5 seconds is long enough for someone to look over and wonder what happened. C++ ran the other way: at raw speed the victim machine dropped keystrokes mid-payload. The shipped firmware sits between the two errors: a per-key delay tuned by hand until a 259-character payload went through intact, which is what the ~2 seconds in the table above measures. Fast enough to look superhuman, slow enough that nothing is lost.
 
 **The mass storage trick.** Editing a payload by recompiling and reflashing is a miserable loop, so the firmware can also show up as a USB flash drive (the setup mode above). Getting that same $4 chip to play two USB personalities (HID keyboard and mass storage) and switch between them without confusing the host took real time. There's a whole `msc.ino` in the repo for it.
 
@@ -77,7 +77,7 @@ During development I used harmless payloads (one changes the desktop wallpaper, 
 ## Takeaways
 
 - A $4 microcontroller plus 200 lines of C++ reproduces most of what a $200 Rubber Ducky does.
-- I picked C++ because of the benchmark, not because it was fun.
+- I started in MicroPython (too slow) and then throttled C++ (too fast). The shipped speed sits between the two errors.
 - The hard part was never the idea or the cloud. It was making a $4 chip type every character, on any layout, without dropping one, and to double as a flash drive when you need to edit it.
 
 The full report, schematic and code are in the [pico-ducky repository](https://github.com/MedAziz218/pico-ducky).
