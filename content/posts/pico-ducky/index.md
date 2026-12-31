@@ -6,7 +6,6 @@ draft: false
 summary: "Building my own Rubber Ducky from a Raspberry Pi Pico W: USB HID injection, a reverse shell attack, and the problems that shaped the design."
 tags: ["Raspberry Pi Pico", "C++", "Cybersecurity", "USB HID"]
 categories: ["Project notes"]
-feature: feature.png
 ---
 
 ![The Pico Ducky wired up and ready](feature.png)
@@ -86,4 +85,4 @@ During development I used harmless payloads (one changes the desktop wallpaper, 
 - I started in MicroPython (too slow) and then throttled C++ (too fast). The shipped speed sits between the two errors.
 - The hard part was the keyboard: every character on the right layout, without dropping one, plus the flash-drive mode for edits.
 
-The full report, schematic and code are in the [pico-ducky repository](https://github.com/MedAziz218/pico-ducky).
+The full report and code are in the [pico-ducky repository](https://github.com/MedAziz218/pico-ducky).
