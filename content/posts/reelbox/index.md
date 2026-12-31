@@ -4,7 +4,7 @@ slug: reelbox
 date: 2026-12-30
 draft: true
 summary: "A self-hosted inbox for saved reels: link in, plain folder out. Transcript, on-screen text, frames and a summary that any agent (or human) can read, with no server, protocol or account."
-tags: ["python", "whisper", "yt-dlp", "agents", "self-hosted"]
+tags: ["Python", "Whisper", "yt-dlp", "Agents", "Self-hosted"]
 categories: ["Project notes"]
 ---
 
@@ -45,7 +45,7 @@ Duplicates are deduped by URL. Failures get recorded too, so a broken link leave
 
 Fast cuts defeat whisper. Some reels come back with a half-garbled transcript, and a hosted inbox service can't do much about it. Here the frame jpgs sit right next to the transcript, so the agent can look at the video and fix the record.
 
-We ran a blind A/B against a hosted reel-inbox service on the same reels: the folder version caught and repaired a corrupted transcript using the frames. The API version couldn't, because the API never had eyes.
+I tried a hosted reel-inbox service on the same reels: the folder version caught and repaired a corrupted transcript using the frames, while the API version couldn't because the API never had eyes.
 
 ## What it costs
 
