@@ -1,0 +1,155 @@
+{{- /* Reusable project/note card. Accepts a Page, or a dict: page, kind, category. */ -}}
+{{- $page := . -}}
+{{- $kind := "" -}}
+{{- $category := "" -}}
+{{- $showCategory := true -}}
+{{- if reflect.IsMap . -}}
+  {{- $page = .page -}}
+  {{- $kind = .kind | default "" -}}
+  {{- $category = .category | default "" -}}
+  {{- if isset . "showCategory" -}}{{- $showCategory = .showCategory -}}{{- end -}}
+{{- end -}}
+
+{{- with $page -}}
+  {{- $isProjectSection := in (slice "projects" "project") (lower .Section) -}}
+  {{- if not $kind -}}
+    {{- if $isProjectSection -}}
+      {{- $kind = "project" -}}
+    {{- else -}}
+      {{- $kind = "note" -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if and (eq $kind "project") (not $category) -}}
+    {{- $hay := lower (printf "%v %v %v %v %v" .Params.projectcategory .Params.category .Params.categories .Params.tags .Title) -}}
+    {{- $category = "Tools" -}}
+    {{- if or (in $hay "yocto") (in $hay "embedded linux") (in $hay "bitbake") (in $hay "openembedded") (in $hay "bsp") (in $hay "device tree") -}}
+      {{- $category = "Embedded Linux & Yocto" -}}
+    {{- else if in $hay "robot" -}}
+      {{- $category = "Robotics" -}}
+    {{- else if or (in $hay "firmware") (in $hay "microcontroller") (in $hay "pico") (in $hay "mcu") (in $hay "badusb") (in $hay "rtos") (in $hay "bare-metal") (in $hay "bare metal") -}}
+      {{- $category = "Firmware" -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- /* A draft is a Hugo draft, an explicit status, or the reelbox entry. */ -}}
+  {{- $isDraft := .Draft -}}
+  {{- with .Params.status -}}
+    {{- if eq (lower (printf "%v" .)) "draft" -}}{{- $isDraft = true -}}{{- end -}}
+  {{- end -}}
+  {{- if in (lower (printf "%s %s" .RelPermalink .Title)) "reelbox" -}}{{- $isDraft = true -}}{{- end -}}
+
+  {{- $url := .RelPermalink -}}
+  {{- with .Params.externalurl -}}{{- $url = . -}}{{- end -}}
+  {{- $external := or (hasPrefix $url "http://") (hasPrefix $url "https://") -}}
+
+  {{- $summary := "" -}}
+  {{- with .Description -}}
+    {{- $summary = . | plainify | htmlUnescape -}}
+  {{- else -}}
+    {{- $summary = .Summary | plainify | htmlUnescape -}}
+  {{- end -}}
+  {{- $summary = $summary | replaceRE `\s+` " " | strings.TrimSpace | truncate 190 -}}
+
+  {{- $tags := slice -}}
+  {{- with .Params.tags -}}
+    {{- if reflect.IsSlice . -}}{{- $tags = . -}}{{- else -}}{{- $tags = slice (printf "%v" .) -}}{{- end -}}
+  {{- end -}}
+
+  {{- $feature := partial "functions/feature-resource.html" . -}}
+  {{- $image := dict -}}
+  {{- $imageURL := "" -}}
+  {{- with $feature.resource -}}
+    {{- $image = partial "functions/responsive-image.html" (dict "resource" . "widths" (slice 360 560 840) "src" 560) -}}
+  {{- end -}}
+  {{- with $feature.url -}}{{- $imageURL = . -}}{{- end -}}
+  {{- $imgSrc := $imageURL -}}
+  {{- if not $imgSrc -}}{{- $imgSrc = $image.src | default "" -}}{{- end -}}
+  {{- $hasImage := ne $imgSrc "" -}}
+  {{- $imgWidth := $image.width | default 0 -}}
+
+  {{- $hasDate := not .Date.IsZero -}}
+  {{- $dateFormat := site.Language.Params.dateFormat | default "2 January 2006" -}}
+
+  {{- if eq $kind "project" -}}
+    <article class="pf-card pf-card--project{{ if $isDraft }} is-draft{{ end }}">
+      <a
+        class="pf-card-link"
+        href="{{ $url }}"
+        {{ if $external }}target="_blank" rel="noopener noreferrer"{{ end }}>
+        {{ if $hasImage }}
+          <div class="pf-card-media">
+            <img
+              src="{{ $imgSrc }}"
+              {{ with $image.srcset }}srcset="{{ . }}" sizes="(min-width: 900px) 420px, 92vw"{{ end }}
+              {{ if gt $imgWidth 0 }}width="{{ $imgWidth }}" height="{{ $image.height }}"{{ end }}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="nozoom">
+            {{ if $isDraft }}<span class="pf-badge pf-badge--draft pf-card-media-badge">Draft</span>{{ end }}
+          </div>
+        {{ end }}
+        <div class="pf-card-body">
+          {{ if or $showCategory $isDraft }}
+            <div class="pf-card-top">
+              {{ if $showCategory }}<span class="pf-card-cat">{{ $category }}</span>{{ end }}
+              {{ if and $isDraft (not $hasImage) }}<span class="pf-badge pf-badge--draft">Draft</span>{{ end }}
+            </div>
+          {{ end }}
+          <h3 class="pf-card-title">{{ .Title }}{{ if $external }}<span class="sr-only"> (opens in a new tab)</span>{{ end }}</h3>
+          {{ with $summary }}<p class="pf-card-summary">{{ . }}</p>{{ end }}
+          <div class="pf-card-foot">
+            {{ if $tags }}
+              <ul class="pf-tag-list" aria-label="Technologies">
+                {{ range first 3 $tags }}<li>{{ . }}</li>{{ end }}
+                {{ if gt (len $tags) 3 }}<li>+{{ sub (len $tags) 3 }}</li>{{ end }}
+              </ul>
+            {{ else }}
+              <span></span>
+            {{ end }}
+            <span class="pf-card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-right" }}</span>
+          </div>
+        </div>
+      </a>
+    </article>
+  {{- else -}}
+    <article class="pf-card pf-card--note{{ if $hasImage }} pf-card--with-media{{ end }}{{ if not $hasDate }} pf-card--no-date{{ end }}{{ if $isDraft }} is-draft{{ end }}">
+      <a
+        class="pf-card-link pf-note-link"
+        href="{{ $url }}"
+        {{ if $external }}target="_blank" rel="noopener noreferrer"{{ end }}>
+        {{ if $hasDate }}
+          <time class="pf-note-date" datetime="{{ .Date.Format "2006-01-02" }}">
+            <span class="pf-note-day">{{ .Date | time.Format "02" }}</span>
+            <span class="pf-note-month">{{ .Date | time.Format "Jan 2006" }}</span>
+          </time>
+        {{ end }}
+        <div class="pf-card-body pf-note-body">
+          <div class="pf-card-top">
+            <span class="pf-card-cat">Note{{ if $tags }} · {{ index $tags 0 }}{{ end }}</span>
+            {{ if $isDraft }}<span class="pf-badge pf-badge--draft">Draft</span>{{ end }}
+          </div>
+          <h3 class="pf-card-title">{{ .Title }}{{ if $external }}<span class="sr-only"> (opens in a new tab)</span>{{ end }}</h3>
+          {{ with $summary }}<p class="pf-card-summary">{{ . }}</p>{{ end }}
+          <div class="pf-card-foot pf-note-foot">
+            <span class="pf-note-read">{{ if gt .ReadingTime 0 }}{{ .ReadingTime }} min read{{ end }}</span>
+            <span class="pf-card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-right" }}</span>
+          </div>
+        </div>
+        {{ if $hasImage }}
+          <div class="pf-note-thumb">
+            <img
+              src="{{ $imgSrc }}"
+              {{ with $image.srcset }}srcset="{{ . }}" sizes="190px"{{ end }}
+              {{ if gt $imgWidth 0 }}width="{{ $imgWidth }}" height="{{ $image.height }}"{{ end }}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="nozoom">
+          </div>
+        {{ end }}
+      </a>
+    </article>
+  {{- end -}}
+{{- end -}}

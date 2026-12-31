@@ -1,52 +1,117 @@
-colorScheme = 'blowfish'
-defaultAppearance = 'dark'
-autoSwitchAppearance = false
+# Blowfish configuration for Mohamed Aziz Lahdheri's portfolio.
+# Visual styling lives in assets/css/custom.css. The header is layouts/partials/header/basic.html.
+
+colorScheme = "slate"
+defaultAppearance = "light"
+autoSwitchAppearance = true
+
+enableA11y = false
 enableSearch = true
 enableCodeCopy = true
-mainSections = ['posts']
-highlightCurrentMenuArea = true
+enableStructuredBreadcrumbs = true
+enableStyledScrollbar = false
+replyByEmail = false
+
+mainSections = ["posts"]
+
+disableImageOptimization = false
+disableImageOptimizationMD = false
+disableTextInHeader = false
+hotlinkFeatureImage = false
+
+highlightCurrentMenuArea = false
 smartTOC = true
+smartTOCHideUnfocusedChildren = false
+
+fingerprintAlgorithm = "sha256"
+inlineCSS = false
+
+# The custom header reads this first, then a GitHub main-menu item, then the
+# github entry in [author].links.
+githubURL = "https://github.com/MedAziz218"
+
+[portfolio]
+  name = "Mohamed Aziz Lahdheri"
+  role = "Software engineer"
+  headline = "I build at the boundary between software and hardware."
+  intro = "Embedded Linux and Yocto, firmware for microcontrollers, and the tools that hold a robotic system together."
+  github = "https://github.com/MedAziz218"
+  featuredProject = "pico-ducky"
+  featuredRepo = "https://github.com/MedAziz218/pico-ducky"
+
+[author]
+  name = "Mohamed Aziz Lahdheri"
+  image = "profile.jpg"
+  headline = "Software engineer · Embedded Linux · Firmware · Robotics"
+  bio = "I work where software meets hardware: embedded Linux and Yocto, microcontroller firmware, and robotics."
+
 [header]
-  layout = 'fixed'
-[homepage]
-  layout = 'background'
-  showRecent = true
-  showRecentItems = 18
-  showMoreLink = true
-  showMoreLinkDest = '/posts/'
-  cardView = true
-  cardViewScreenWidth = false
-  layoutBackgroundBlur = false
-[article]
-  showDate = true
-  showDateOnlyInArticle = true
-  showAuthor = true
-  showHero = true
-  heroStyle = 'basic'
-  showBreadcrumbs = true
-  showDraftLabel = true
-  showHeadingAnchors = true
-  showPagination = true
-  showReadingTime = true
-  showTableOfContents = true
-  showRelatedContent = true
-  relatedContentLimit = 6
-  showTaxonomies = true
-  showWordCount = false
-[list]
-  showSummary = false
-  showTableOfContents = false
-  showCards = true
-  groupByYear = false
-  cardView = true
-  cardViewScreenWidth = false
-[taxonomy]
-  showTermCount = true
-[term]
-  groupByYear = false
-  cardView = false
+  layout = "basic"
+  mobileMenuStyle = "dropdown"
+
 [footer]
+  showMenu = true
   showCopyright = true
   showThemeAttribution = true
-  showAppearanceSwitcher = true
+  showAppearanceSwitcher = false
   showScrollToTop = true
+
+[homepage]
+  layout = "profile"
+  layoutSwitcher = false
+  showRecent = false
+  showRecentItems = 3
+  showMoreLink = false
+  showMoreLinkDest = "posts"
+  cardView = false
+  cardViewScreenWidth = false
+  magazineView = false
+
+[article]
+  showDate = true
+  showDateUpdated = false
+  showAuthor = false
+  showHero = true
+  heroStyle = "basic"
+  showBreadcrumbs = false
+  showDraftLabel = true
+  showEdit = false
+  showReadingTime = true
+  showReadingProgress = false
+  showTableOfContents = true
+  showRelatedContent = false
+  showTaxonomies = true
+  showWordCount = false
+  showZenMode = false
+  sharingLinks = []
+  showPagination = true
+  invertPagination = false
+
+[list]
+  showHero = false
+  showBreadcrumbs = false
+  showSummary = true
+  showTableOfContents = false
+  orderByWeight = false
+  groupByYear = false
+  cardView = true
+  cardViewScreenWidth = false
+  constrainItemsWidth = false
+  featureImageHover = true
+  includeSubsections = false
+
+[taxonomy]
+  showTermCount = true
+  showHero = false
+  showBreadcrumbs = false
+  cardView = true
+
+[term]
+  showHero = false
+  showBreadcrumbs = false
+  groupByYear = false
+  cardView = true
+  cardViewScreenWidth = false
+
+[sitemap]
+  excludedKinds = ["taxonomy", "term"]

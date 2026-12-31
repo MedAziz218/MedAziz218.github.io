@@ -1,0 +1,22 @@
+{{- $page := . -}}
+{{- $resource := false -}}
+{{- $url := "" -}}
+{{- with $page.Params.featureimage -}}
+  {{- $raw := . -}}
+  {{- if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") -}}
+    {{- $url = $raw -}}
+  {{- else -}}
+    {{- with $page.Resources.Get $raw -}}
+      {{- $resource = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $resource -}}
+  {{- $images := $page.Resources.ByType "image" -}}
+  {{- range slice "*feature*" "*featured*" "*cover*" "*thumbnail*" -}}
+    {{- if not $resource -}}
+      {{- $resource = $images.GetMatch . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "resource" $resource "url" $url -}}

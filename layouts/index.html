@@ -1,0 +1,247 @@
+{{ define "main" }}
+  {{- $site := .Site -}}
+  {{- $name := "Mohamed Aziz Lahdheri" -}}
+  {{- $role := "Software engineer" -}}
+  {{- $headline := "I build at the boundary between software and hardware." -}}
+  {{- $intro := "Embedded Linux and Yocto, firmware for microcontrollers, and the tools that hold a robotic system together." -}}
+  {{- $githubURL := $site.Params.githuburl | default "" -}}
+  {{- with $site.Params.portfolio -}}
+    {{- with .name -}}{{- $name = . -}}{{- end -}}
+    {{- with .role -}}{{- $role = . -}}{{- end -}}
+    {{- with .headline -}}{{- $headline = . -}}{{- end -}}
+    {{- with .intro -}}{{- $intro = . -}}{{- end -}}
+    {{- with .github -}}{{- if not $githubURL -}}{{- $githubURL = . -}}{{- end -}}{{- end -}}
+  {{- end -}}
+  {{- if not $githubURL -}}
+    {{- range $site.Params.author.links -}}
+      {{- with index . "github" -}}{{- if not $githubURL -}}{{- $githubURL = . -}}{{- end -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $projectsURL := "/projects/" | relLangURL -}}
+  {{- with $site.GetPage "/projects" -}}{{- $projectsURL = .RelPermalink -}}
+  {{- else -}}{{- with $site.GetPage "/project" -}}{{- $projectsURL = .RelPermalink -}}{{- end -}}{{- end -}}
+  {{- $postsURL := "/posts/" | relLangURL -}}
+  {{- with $site.GetPage "/posts" -}}{{- $postsURL = .RelPermalink -}}
+  {{- else -}}{{- with $site.GetPage "/notes" -}}{{- $postsURL = .RelPermalink -}}{{- end -}}{{- end -}}
+
+  {{- /* Author portrait: assets image, external URL, or a quiet monogram fallback. */ -}}
+  {{- $portrait := false -}}
+  {{- $portraitURL := "" -}}
+  {{- with $site.Params.author.image -}}
+    {{- $raw := . -}}
+    {{- if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") -}}
+      {{- $portraitURL = $raw -}}
+    {{- else -}}
+      {{- with resources.Get $raw -}}
+        {{- if in (slice "jpeg" "png" "gif" "webp" "bmp" "tiff") .MediaType.SubType -}}
+          {{- $portrait = . -}}
+        {{- else -}}
+          {{- $portraitURL = .RelPermalink -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $portraitURL = $raw | relURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $picoSlug := "pico-ducky" -}}
+  {{- with $site.Params.portfolio -}}{{- with .featuredproject -}}{{- $picoSlug = . -}}{{- end -}}{{- end -}}
+  {{- $pico := $site.GetPage (printf "/posts/%s" $picoSlug) -}}
+
+  {{- $picoTitle := "Pico Ducky" -}}
+  {{- $picoURL := $projectsURL -}}
+  {{- $picoSummary := "A Raspberry Pi Pico W BadUSB / Rubber Ducky clone written in C++." -}}
+  {{- $picoRepo := "https://github.com/MedAziz218/pico-ducky" -}}
+  {{- $picoImage := dict -}}
+  {{- $picoImgURL := "" -}}
+  {{- $picoSrcset := "" -}}
+  {{- $picoWidth := 0 -}}
+  {{- $picoHeight := 0 -}}
+  {{- with $site.Params.portfolio -}}{{- with .featuredrepo -}}{{- $picoRepo = . -}}{{- end -}}{{- end -}}
+  {{- with $pico -}}
+    {{- $picoURL = .RelPermalink -}}
+    {{- with .Summary -}}{{- $picoSummary = . | plainify -}}{{- end -}}
+    {{- with .Params.repo -}}{{- $picoRepo = . -}}{{- end -}}
+    {{- with .Params.github -}}{{- $picoRepo = . -}}{{- end -}}
+    {{- $feature := partial "functions/feature-resource.html" . -}}
+    {{- with $feature.resource -}}
+      {{- $picoImage = partial "functions/responsive-image.html" (dict "resource" . "widths" (slice 480 720 1040) "src" 720) -}}
+    {{- end -}}
+    {{- with $feature.url -}}{{- $picoImgURL = . -}}{{- end -}}
+  {{- end -}}
+  {{- if not $picoImgURL -}}
+    {{- with $picoImage -}}
+      {{- $picoImgURL = .src | default "" -}}
+      {{- $picoSrcset = .srcset | default "" -}}
+      {{- $picoWidth = .width | default 0 -}}
+      {{- $picoHeight = .height | default 0 -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $picoRepo (not (or (hasPrefix $picoRepo "http://") (hasPrefix $picoRepo "https://"))) -}}
+    {{- $picoRepo = printf "https://github.com/%s" $picoRepo -}}
+  {{- end -}}
+
+  {{- $posts := where $site.RegularPages "Section" "in" (slice "posts" "notes") -}}
+  {{- $recent := first 3 ($posts.ByDate.Reverse) -}}
+  {{- $categories := slice
+    (dict "name" "Embedded Linux & Yocto" "id" "embedded-linux--yocto" "blurb" "BSP layers, image recipes, and board integration.")
+    (dict "name" "Robotics" "id" "robotics" "blurb" "Robot software, sensing, and system bring-up.")
+    (dict "name" "Firmware" "id" "firmware--microcontrollers" "blurb" "Microcontroller code and hardware-facing devices.")
+    (dict "name" "Tools" "id" "tools--experiments" "blurb" "Small utilities that shorten the loop from idea to bench.")
+  -}}
+
+  <div class="pf-home">
+    <section class="pf-hero" aria-labelledby="pf-hero-title">
+      <div class="pf-hero-copy">
+        <p class="pf-kicker">{{ $role }}</p>
+        <h1 id="pf-hero-title">
+          <span class="pf-hero-line">Mohamed Aziz</span>
+          <span class="pf-hero-line pf-hero-line--accent">Lahdheri</span>
+        </h1>
+        <p class="pf-hero-headline">{{ $headline }}</p>
+        <p class="pf-hero-intro">{{ $intro }}</p>
+        <div class="pf-actions">
+          <a class="pf-btn pf-btn--primary" href="{{ $projectsURL }}">
+            <span>See projects</span>
+            {{ partial "icon.html" "arrow-right" }}
+          </a>
+          <a class="pf-btn pf-btn--ghost" href="{{ $postsURL }}">Read posts</a>
+          {{ with $githubURL }}
+            <a class="pf-text-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+              {{ partial "icon.html" "github" }}
+              <span>GitHub</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          {{ end }}
+        </div>
+      </div>
+
+      <aside class="pf-profile-panel" aria-label="Profile at a glance">
+        <div class="pf-profile-top">
+          <div class="pf-portrait">
+            {{ if $portrait }}
+              {{ $thumb := $portrait.Fill "320x320 Center webp q88" }}
+              <img src="{{ $thumb.RelPermalink }}" width="320" height="320" alt="Portrait of {{ $name }}" loading="eager" decoding="async">
+            {{ else if $portraitURL }}
+              <img src="{{ $portraitURL }}" width="320" height="320" alt="Portrait of {{ $name }}" loading="eager" decoding="async">
+            {{ else }}
+              <div class="pf-monogram" aria-hidden="true"><span>ML</span><small>Lahdheri</small></div>
+            {{ end }}
+          </div>
+          <div class="pf-profile-meta">
+            <p class="pf-profile-label">Profile</p>
+            <p class="pf-profile-role">{{ $role }}</p>
+          </div>
+        </div>
+        <dl class="pf-facts">
+          <div>
+            <dt>Focus</dt>
+            <dd>Embedded Linux &amp; Yocto, firmware, robotics</dd>
+          </div>
+          <div>
+            <dt>Hardware</dt>
+            <dd>Raspberry Pi Pico W, microcontrollers, Linux boards</dd>
+          </div>
+          <div>
+            <dt>Featured</dt>
+            <dd>Pico Ducky &mdash; a C++ USB HID project</dd>
+          </div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="pf-feature" aria-labelledby="pf-feature-title">
+      <div class="pf-feature-main">
+        <p class="pf-kicker">Featured project</p>
+        <h2 id="pf-feature-title">{{ $picoTitle }}</h2>
+        <p class="pf-feature-lead">{{ $picoSummary | markdownify }}</p>
+        <p class="pf-feature-copy">
+          Built around the RP2040, it enumerates as a USB keyboard and replays scripted keystrokes &mdash; a compact, readable take on the BadUSB / Rubber Ducky idea.
+        </p>
+        <div class="pf-actions">
+          <a class="pf-btn pf-btn--primary" href="{{ $picoURL }}">
+            <span>Read the project</span>
+            {{ partial "icon.html" "arrow-right" }}
+          </a>
+          {{ with $picoRepo }}
+            <a class="pf-btn pf-btn--ghost" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+              {{ partial "icon.html" "github" }}
+              <span>View source</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          {{ end }}
+        </div>
+      </div>
+
+      <aside class="pf-feature-panel" aria-label="Pico Ducky at a glance">
+        {{ if $picoImgURL }}
+          <figure class="pf-feature-media">
+            <img
+              src="{{ $picoImgURL }}"
+              {{ with $picoSrcset }}srcset="{{ . }}" sizes="(min-width: 900px) 360px, 92vw"{{ end }}
+              {{ if and (gt $picoWidth 0) (gt $picoHeight 0) }}width="{{ $picoWidth }}" height="{{ $picoHeight }}"{{ end }}
+              alt="{{ $picoTitle }} project preview"
+              loading="lazy"
+              decoding="async"
+              class="nozoom">
+          </figure>
+        {{ else }}
+          <div class="pf-feature-plate" aria-hidden="true">
+            <span class="pf-feature-plate-label">RP2040 / PICO W</span>
+            <span class="pf-feature-plate-word">Pico<br><span class="pf-accent-text">Ducky</span></span>
+            <span class="pf-feature-plate-foot">C++ &middot; USB HID</span>
+          </div>
+        {{ end }}
+        <dl class="pf-specs">
+          <div><dt>Board</dt><dd>Raspberry Pi Pico W</dd></div>
+          <div><dt>Language</dt><dd>C++</dd></div>
+          <div><dt>Interface</dt><dd>USB HID</dd></div>
+          <div><dt>Type</dt><dd>BadUSB / Rubber Ducky clone</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="pf-index" aria-labelledby="pf-index-title">
+      <div class="pf-section-head">
+        <div>
+          <p class="pf-kicker">Selected work</p>
+          <h2 id="pf-index-title">Projects by discipline</h2>
+        </div>
+        <a class="pf-text-link" href="{{ $projectsURL }}">
+          <span>All projects</span>
+          {{ partial "icon.html" "arrow-right" }}
+        </a>
+      </div>
+      <div class="pf-index-grid">
+        {{ range $categories }}
+          <a class="pf-index-row" href="{{ $projectsURL }}#{{ .id }}">
+            <span class="pf-index-name">{{ .name }}</span>
+            <span class="pf-index-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-right" }}</span>
+            <span class="pf-index-desc">{{ .blurb }}</span>
+          </a>
+        {{ end }}
+      </div>
+    </section>
+
+    {{ if $recent }}
+      <section class="pf-notes" aria-labelledby="pf-notes-title">
+        <div class="pf-section-head">
+          <div>
+            <p class="pf-kicker">Writing</p>
+            <h2 id="pf-notes-title">Recent notes</h2>
+          </div>
+          <a class="pf-text-link" href="{{ $postsURL }}">
+            <span>All posts</span>
+            {{ partial "icon.html" "arrow-right" }}
+          </a>
+        </div>
+        <div class="pf-note-list">
+          {{ range $recent }}
+            {{ partial "portfolio/card.html" (dict "page" . "kind" "note") }}
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
+  </div>
+{{ end }}

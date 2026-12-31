@@ -1,0 +1,211 @@
+{{- $site := .Site -}}
+{{- $currentPage := . -}}
+{{- $homeURL := "" | relLangURL -}}
+{{- $siteName := $site.Title -}}
+{{- $role := "Software engineer" -}}
+{{- $githubURL := $site.Params.githuburl | default "" -}}
+{{- with $site.Params.portfolio -}}
+  {{- with .name -}}{{- $siteName = . -}}{{- end -}}
+  {{- with .role -}}{{- $role = . -}}{{- end -}}
+  {{- with .github -}}{{- if not $githubURL -}}{{- $githubURL = . -}}{{- end -}}{{- end -}}
+{{- end -}}
+{{- if not $githubURL -}}
+  {{- range $site.Params.author.links -}}
+    {{- with index . "github" -}}{{- if not $githubURL -}}{{- $githubURL = . -}}{{- end -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $navItems := slice -}}
+{{- range $site.Menus.main -}}
+  {{- $name := .Name | default "" -}}
+  {{- $ident := lower (.Identifier | default "") -}}
+  {{- $pre := lower (.Pre | default "") -}}
+  {{- $url := .URL | default "" -}}
+  {{- $isGithub := or (eq $ident "github") (eq $pre "github") (and (eq $name "") (in (lower $url) "github.com")) -}}
+  {{- if $isGithub -}}
+    {{- if and (not $githubURL) $url -}}{{- $githubURL = $url -}}{{- end -}}
+  {{- else if $url -}}
+    {{- $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) -}}
+    {{- $external := or (strings.HasPrefix $url "http://") (strings.HasPrefix $url "https://") -}}
+    {{- $navItems = $navItems | append (dict "name" $name "url" $url "pre" (.Pre | default "") "active" $active "external" $external) -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $navItems -}}
+  {{- range slice "/about" "/posts" "/projects" -}}
+    {{- with $site.GetPage . -}}
+      {{- $active := or (eq $currentPage.RelPermalink .RelPermalink) (and (ne .RelPermalink "/") (hasPrefix $currentPage.RelPermalink .RelPermalink)) -}}
+      {{- $navItems = $navItems | append (dict "name" .LinkTitle "url" .RelPermalink "pre" "" "active" $active "external" false) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="pf-header">
+  <div class="pf-header-inner">
+    <a class="pf-brand" href="{{ $homeURL }}" aria-label="{{ $siteName }} — home">
+      <span class="pf-brand-mark" aria-hidden="true">ML</span>
+      <span class="pf-brand-copy">
+        <span class="pf-brand-name pf-brand-name--full">{{ $siteName }}</span>
+        <span class="pf-brand-name pf-brand-name--short">M. A. Lahdheri</span>
+        <span class="pf-brand-role">{{ $role }}</span>
+      </span>
+    </a>
+
+    <nav class="pf-nav" aria-label="{{ i18n "nav.main_menu" | default "Main menu" }}">
+      {{- range $navItems }}
+        <a
+          class="pf-nav-link{{ if .active }} is-active{{ end }}"
+          href="{{ .url }}"
+          {{ if .active }}aria-current="page"{{ end }}
+          {{ if .external }}target="_blank" rel="noopener noreferrer"{{ end }}>
+          {{ with .pre }}<span class="pf-nav-icon" aria-hidden="true">{{ partial "icon.html" . }}</span>{{ end }}
+          {{ with .name }}<span>{{ . | markdownify }}</span>{{ end }}
+          {{ if .external }}<span class="sr-only"> (opens in a new tab)</span>{{ end }}
+        </a>
+      {{- end }}
+    </nav>
+
+    <div class="pf-header-actions">
+      {{ with $githubURL }}
+        <a
+          class="pf-icon-btn"
+          href="{{ . }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub profile (opens in a new tab)"
+          title="GitHub">
+          {{ partial "icon.html" "github" }}
+        </a>
+      {{ end }}
+
+      {{ if $site.Params.enableSearch | default false }}
+        <button
+          id="search-button"
+          class="pf-search-btn"
+          type="button"
+          aria-label="{{ i18n "search.open_button_title" | default "Search" }}"
+          title="{{ i18n "search.open_button_title" | default "Search" }}">
+          {{ partial "icon.html" "search" }}
+          <span class="pf-search-label">Search</span>
+          <kbd id="search-shortcut-hint" class="pf-kbd" aria-hidden="true">⌘K</kbd>
+        </button>
+      {{ end }}
+
+      <button
+        id="appearance-switcher"
+        class="pf-icon-btn"
+        type="button"
+        aria-label="Toggle dark mode"
+        title="Toggle appearance">
+        <span class="pf-when-light">{{ partial "icon.html" "moon" }}</span>
+        <span class="pf-when-dark">{{ partial "icon.html" "sun" }}</span>
+      </button>
+
+      <button
+        id="pf-menu-toggle"
+        class="pf-icon-btn pf-menu-toggle"
+        type="button"
+        aria-controls="pf-mobile-menu"
+        aria-expanded="false"
+        aria-label="Open menu">
+        <span class="pf-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="pf-mobile-menu" class="pf-mobile" hidden>
+    <nav class="pf-mobile-nav" aria-label="Mobile menu">
+      {{- range $navItems }}
+        <a
+          class="{{ if .active }}is-active{{ end }}"
+          href="{{ .url }}"
+          {{ if .active }}aria-current="page"{{ end }}
+          {{ if .external }}target="_blank" rel="noopener noreferrer"{{ end }}>
+          <span>{{ with .name }}{{ . | markdownify }}{{ else }}{{ .url }}{{ end }}</span>
+          {{ with .pre }}<span class="pf-nav-icon" aria-hidden="true">{{ partial "icon.html" . }}</span>{{ end }}
+        </a>
+      {{- end }}
+    </nav>
+
+    <div class="pf-mobile-tools">
+      {{ if $site.Params.enableSearch | default false }}
+        <button
+          id="search-button-mobile"
+          class="pf-mobile-tool"
+          type="button"
+          aria-label="{{ i18n "search.open_button_title" | default "Search" }}">
+          {{ partial "icon.html" "search" }}
+          <span>Search</span>
+        </button>
+      {{ end }}
+
+      <button
+        id="appearance-switcher-mobile"
+        class="pf-mobile-tool"
+        type="button"
+        aria-label="Toggle dark mode">
+        <span class="pf-when-light">{{ partial "icon.html" "moon" }}</span>
+        <span class="pf-when-dark">{{ partial "icon.html" "sun" }}</span>
+        <span>Appearance</span>
+      </button>
+
+      {{ with $githubURL }}
+        <a
+          class="pf-mobile-tool pf-mobile-tool--wide"
+          href="{{ . }}"
+          target="_blank"
+          rel="noopener noreferrer">
+          {{ partial "icon.html" "github" }}
+          <span>GitHub</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      {{ end }}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const toggle = document.getElementById("pf-menu-toggle");
+    const menu = document.getElementById("pf-mobile-menu");
+    if (!toggle || !menu) return;
+
+    function setOpen(open) {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menu.hidden = !open;
+    }
+
+    toggle.addEventListener("click", function () {
+      setOpen(menu.hidden);
+    });
+
+    menu.addEventListener("click", function (event) {
+      if (event.target.closest("a") || event.target.closest("#search-button-mobile")) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    const desktop = window.matchMedia("(min-width: 900px)");
+    const closeOnDesktop = function (event) {
+      if (event.matches) setOpen(false);
+    };
+    if (desktop.addEventListener) {
+      desktop.addEventListener("change", closeOnDesktop);
+    } else {
+      desktop.addListener(closeOnDesktop);
+    }
+  })();
+</script>

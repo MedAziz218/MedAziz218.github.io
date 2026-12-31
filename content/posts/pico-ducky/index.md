@@ -3,6 +3,7 @@ title: "Pico Ducky: a BadUSB rubber ducky on a Pico W"
 slug: pico-ducky
 date: 2026-12-30
 draft: false
+showHero: false
 summary: "Building my own Rubber Ducky from a Raspberry Pi Pico W: USB HID injection, a reverse shell attack, and the problems that shaped the design."
 tags: ["Raspberry Pi Pico", "C++", "Cybersecurity", "USB HID"]
 categories: ["Project notes"]

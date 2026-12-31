@@ -1,0 +1,170 @@
+{{ define "main" }}
+  {{- $site := .Site -}}
+  {{- $section := lower .Section -}}
+  {{- $permalinkLower := lower .RelPermalink -}}
+  {{- $isAbout := or (in (slice "about" "about-me") $section) (in $permalinkLower "/about") -}}
+  {{- $isProject := in (slice "projects" "project") $section -}}
+  {{- $isPost := in (slice "posts" "notes") $section -}}
+  {{- $dateFormat := $site.Language.Params.dateFormat | default "2 January 2006" -}}
+
+  {{- $kicker := "Article" -}}
+  {{- if $isAbout -}}
+    {{- $kicker = "About" -}}
+  {{- else if $isProject -}}
+    {{- $kicker = "Project" -}}
+  {{- else if $isPost -}}
+    {{- $kicker = "Post" -}}
+  {{- else if .Section -}}
+    {{- $kicker = .Section | humanize -}}
+  {{- end -}}
+
+  {{- $isDraft := .Draft -}}
+  {{- with .Params.status -}}
+    {{- if eq (lower (printf "%v" .)) "draft" -}}{{- $isDraft = true -}}{{- end -}}
+  {{- end -}}
+  {{- if in (lower (printf "%s %s" .RelPermalink .Title)) "reelbox" -}}{{- $isDraft = true -}}{{- end -}}
+
+  {{- $category := "" -}}
+  {{- if $isProject -}}
+    {{- $hay := lower (printf "%v %v %v %v %v" .Params.projectcategory .Params.category .Params.categories .Params.tags .Title) -}}
+    {{- $category = "Tools" -}}
+    {{- if or (in $hay "yocto") (in $hay "embedded linux") (in $hay "bitbake") (in $hay "openembedded") (in $hay "bsp") (in $hay "device tree") -}}
+      {{- $category = "Embedded Linux & Yocto" -}}
+    {{- else if in $hay "robot" -}}
+      {{- $category = "Robotics" -}}
+    {{- else if or (in $hay "firmware") (in $hay "microcontroller") (in $hay "pico") (in $hay "mcu") (in $hay "badusb") (in $hay "rtos") (in $hay "bare-metal") (in $hay "bare metal") -}}
+      {{- $category = "Firmware" -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $backURL := "/" | relLangURL -}}
+  {{- $backLabel := "Home" -}}
+  {{- if $isProject -}}
+    {{- $backURL = "/projects/" | relLangURL -}}
+    {{- $backLabel = "All projects" -}}
+  {{- else if $isPost -}}
+    {{- $backURL = "/posts/" | relLangURL -}}
+    {{- $backLabel = "All posts" -}}
+  {{- end -}}
+  {{- if or $isProject $isPost -}}
+    {{- with .Parent -}}{{- $backURL = .RelPermalink -}}{{- end -}}
+  {{- end -}}
+
+  {{- $enableToc := $site.Params.article.showTableOfContents | default false -}}
+  {{- if isset .Params "showtableofcontents" -}}{{- $enableToc = .Params.showTableOfContents -}}{{- end -}}
+  {{- $hasToc := and (not $isAbout) $enableToc (in .TableOfContents "<ul") -}}
+
+  {{- $showHero := $site.Params.article.showHero | default true -}}
+  {{- if isset .Params "showhero" -}}{{- $showHero = .Params.showHero -}}{{- end -}}
+
+  {{- $heroURL := "" -}}
+  {{- $heroSrcset := "" -}}
+  {{- $heroWidth := 0 -}}
+  {{- $heroHeight := 0 -}}
+  {{- if and $showHero (not $isAbout) -}}
+    {{- $feature := partial "functions/feature-resource.html" . -}}
+    {{- with $feature.resource -}}
+      {{- $image := partial "functions/responsive-image.html" (dict "resource" . "widths" (slice 480 800 1200) "src" 1200) -}}
+      {{- $heroURL = $image.src -}}
+      {{- $heroSrcset = $image.srcset -}}
+      {{- $heroWidth = $image.width | default 0 -}}
+      {{- $heroHeight = $image.height | default 0 -}}
+    {{- end -}}
+    {{- with $feature.url -}}{{- $heroURL = . -}}{{- end -}}
+  {{- end -}}
+
+  {{- $tags := slice -}}
+  {{- with .Params.tags -}}
+    {{- if reflect.IsSlice . -}}{{- $tags = . -}}{{- else -}}{{- $tags = slice (printf "%v" .) -}}{{- end -}}
+  {{- end -}}
+
+  <div class="pf-article-wrap">
+    <article class="pf-article-layout{{ if $hasToc }} pf-article-layout--toc{{ end }}">
+      <header class="pf-article-head">
+        {{ if not $isAbout }}
+          <a class="pf-back" href="{{ $backURL }}">&larr; {{ $backLabel }}</a>
+        {{ end }}
+        <p class="pf-kicker">{{ $kicker }}</p>
+        <h1 class="pf-article-title">{{ .Title }}</h1>
+        {{ with .Description }}
+          <p class="pf-article-lead">{{ . | markdownify }}</p>
+        {{ end }}
+
+        {{ if not $isAbout }}
+          <div class="pf-article-meta">
+            {{ if $isDraft }}<span class="pf-badge pf-badge--draft">Draft</span>{{ end }}
+            {{ if not .Date.IsZero }}<span class="pf-meta-item">{{ .Date | time.Format $dateFormat }}</span>{{ end }}
+            {{ if and $isProject $category }}<span class="pf-meta-item">{{ $category }}</span>{{ end }}
+            {{ if and (not $isProject) (gt .ReadingTime 0) }}<span class="pf-meta-item">{{ .ReadingTime }} min read</span>{{ end }}
+          </div>
+          {{ if $tags }}
+            <ul class="pf-tag-list pf-article-tags" aria-label="Tags">
+              {{ range $tags }}<li>{{ . }}</li>{{ end }}
+            </ul>
+          {{ end }}
+        {{ end }}
+      </header>
+
+      {{ if $isAbout }}
+        {{ $authorImage := resources.Get $site.Params.author.image }}
+        {{ with $authorImage }}
+          <div class="pf-about-portrait">
+            <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="Portrait of {{ $site.Params.author.name }}" loading="eager" decoding="async">
+          </div>
+        {{ end }}
+      {{ end }}
+
+      {{ if $hasToc }}
+        <aside class="pf-toc" aria-label="On this page">
+          <p class="pf-toc-title">On this page</p>
+          {{ .TableOfContents }}
+        </aside>
+      {{ end }}
+
+      <div class="pf-article-main">
+        {{ if $heroURL }}
+          <figure class="pf-article-hero">
+            <img
+              src="{{ $heroURL }}"
+              {{ with $heroSrcset }}srcset="{{ . }}" sizes="(min-width: 1200px) 688px, (min-width: 900px) 75vw, 100vw"{{ end }}
+              {{ if and (gt $heroWidth 0) (gt $heroHeight 0) }}width="{{ $heroWidth }}" height="{{ $heroHeight }}"{{ end }}
+              alt="{{ .Title }}"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+              class="nozoom">
+          </figure>
+        {{ end }}
+
+        <div class="pf-article-body prose dark:prose-invert">
+          {{ .Content }}
+        </div>
+
+        {{ if not $isAbout }}
+          {{ $prev := .PrevInSection }}
+          {{ $next := .NextInSection }}
+          {{ if or $prev $next }}
+            <nav class="pf-post-nav" aria-label="More in this section">
+              {{ with $prev }}
+                <a class="pf-post-nav-link" href="{{ .RelPermalink }}">
+                  <span class="pf-post-nav-label">&larr; Previous</span>
+                  <span class="pf-post-nav-title">{{ .Title }}</span>
+                </a>
+              {{ else }}
+                <span aria-hidden="true"></span>
+              {{ end }}
+              {{ with $next }}
+                <a class="pf-post-nav-link pf-post-nav-link--next" href="{{ .RelPermalink }}">
+                  <span class="pf-post-nav-label">Next &rarr;</span>
+                  <span class="pf-post-nav-title">{{ .Title }}</span>
+                </a>
+              {{ else }}
+                <span aria-hidden="true"></span>
+              {{ end }}
+            </nav>
+          {{ end }}
+        {{ end }}
+      </div>
+    </article>
+  </div>
+{{ end }}

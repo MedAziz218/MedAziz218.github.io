@@ -1,0 +1,186 @@
+{{ define "main" }}
+  {{- $site := .Site -}}
+  {{- $section := lower .Section -}}
+  {{- $type := lower .Type -}}
+  {{- $isProjects := or (in (slice "projects" "project") $section) (in (slice "projects" "project") $type) -}}
+  {{- $isPosts := or (in (slice "posts" "notes") $section) (in (slice "posts" "notes") $type) -}}
+  {{- $isTaxonomy := eq .Kind "taxonomy" -}}
+
+  {{- $includeSubsections := .Params.includeSubsections | default ($site.Params.list.includeSubsections | default false) -}}
+  {{- $pages := .RegularPages -}}
+  {{- if and $includeSubsections .RegularPagesRecursive -}}{{- $pages = .RegularPagesRecursive -}}{{- end -}}
+  {{- if not $pages -}}{{- $pages = .Pages -}}{{- end -}}
+
+  {{- if $isTaxonomy -}}
+    {{- $pages = $pages.ByTitle -}}
+  {{- else if $isProjects -}}
+    {{- $pages = $pages.ByWeight -}}
+  {{- else -}}
+    {{- $pages = $pages.ByDate.Reverse -}}
+  {{- end -}}
+
+  {{- $canPaginate := and (not $isProjects) (not $isTaxonomy) -}}
+  {{- $listed := $pages -}}
+  {{- if $canPaginate -}}{{- $listed = (.Paginate $pages).Pages -}}{{- end -}}
+
+  {{- /* Project categories: derive one primary group from the page's taxonomy/front matter. */ -}}
+  {{- $linux := slice -}}
+  {{- $robotics := slice -}}
+  {{- $firmware := slice -}}
+  {{- $tools := slice -}}
+  {{- if $isProjects -}}
+    {{- range $pages -}}
+      {{- $hay := lower (printf "%v %v %v %v %v" .Params.projectcategory .Params.category .Params.categories .Params.tags .Title) -}}
+      {{- if or (in $hay "yocto") (in $hay "embedded linux") (in $hay "bitbake") (in $hay "openembedded") (in $hay "bsp") (in $hay "device tree") -}}
+        {{- $linux = $linux | append . -}}
+      {{- else if in $hay "robot" -}}
+        {{- $robotics = $robotics | append . -}}
+      {{- else if or (in $hay "firmware") (in $hay "microcontroller") (in $hay "pico") (in $hay "mcu") (in $hay "badusb") (in $hay "rtos") (in $hay "bare-metal") (in $hay "bare metal") -}}
+        {{- $firmware = $firmware | append . -}}
+      {{- else -}}
+        {{- $tools = $tools | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $groups := slice
+    (dict "name" "Embedded Linux & Yocto" "id" "embedded-linux-yocto" "blurb" "BSP layers, image recipes, board support, and system integration." "pages" $linux)
+    (dict "name" "Robotics" "id" "robotics" "blurb" "Robot software, sensing, and bring-up on real hardware." "pages" $robotics)
+    (dict "name" "Firmware" "id" "firmware" "blurb" "Microcontroller code and hardware-facing devices." "pages" $firmware)
+    (dict "name" "Tools" "id" "tools" "blurb" "Small utilities that shorten the loop from idea to bench." "pages" $tools)
+  -}}
+
+  {{- $kicker := "Archive" -}}
+  {{- if $isProjects -}}
+    {{- $kicker = "Projects" -}}
+  {{- else if $isPosts -}}
+    {{- $kicker = "Posts" -}}
+  {{- else if eq .Kind "term" -}}
+    {{- $kicker = "Tag" -}}
+  {{- else if $isTaxonomy -}}
+    {{- $kicker = "Index" -}}
+  {{- else if .Section -}}
+    {{- $kicker = .Section | humanize -}}
+  {{- end -}}
+
+  {{- $fallbackIntro := "" -}}
+  {{- if $isProjects -}}
+    {{- $fallbackIntro = "Embedded Linux and Yocto layers, robotics work, microcontroller firmware, and the small tools built along the way." -}}
+  {{- else if $isPosts -}}
+    {{- $fallbackIntro = "Notes on embedded systems, firmware, and the parts in between." -}}
+  {{- else if eq .Kind "term" -}}
+    {{- $fallbackIntro = printf "Pages tagged “%s”." .Title -}}
+  {{- else if $isTaxonomy -}}
+    {{- $fallbackIntro = "Browse the site by tag." -}}
+  {{- end -}}
+
+  {{- $listedProjects := slice -}}
+  {{- $listedNotes := slice -}}
+  {{- range $listed -}}
+    {{- if in (slice "projects" "project") (lower .Section) -}}
+      {{- $listedProjects = $listedProjects | append . -}}
+    {{- else -}}
+      {{- $listedNotes = $listedNotes | append . -}}
+    {{- end -}}
+  {{- end -}}
+
+  <div class="pf-page pf-list-page">
+    <header class="pf-page-head{{ if $isProjects }} pf-projects-head{{ end }}">
+      <p class="pf-kicker">{{ $kicker }}</p>
+      <h1>{{ .Title }}</h1>
+      {{ with .Content }}
+        <div class="pf-page-intro prose{{ if $isProjects }} pf-projects-content{{ end }}">{{ . }}</div>
+      {{ else }}
+        {{ with $fallbackIntro }}<p class="pf-page-intro">{{ . }}</p>{{ end }}
+      {{ end }}
+    </header>
+
+    {{ if and $isProjects $pages }}
+      <nav class="pf-cat-nav" aria-label="Project categories">
+        {{ range $groups }}
+          {{ if .pages }}
+            <a class="pf-cat-chip" href="#{{ .id }}">
+              <span>{{ .name }}</span>
+              <span class="pf-cat-chip-count">{{ len .pages }}</span>
+            </a>
+          {{ end }}
+        {{ end }}
+      </nav>
+    {{ end }}
+
+    {{ if $isTaxonomy }}
+      {{ if $listed }}
+        <div class="pf-term-list">
+          {{ range $listed }}
+            <a class="pf-term-row" href="{{ .RelPermalink }}">
+              <span class="pf-term-name">{{ .Title }}</span>
+              <span class="pf-term-count">{{ len .Pages }} {{ if eq (len .Pages) 1 }}page{{ else }}pages{{ end }}</span>
+            </a>
+          {{ end }}
+        </div>
+      {{ else }}
+        <div class="pf-empty"><p>No tags yet.</p></div>
+      {{ end }}
+    {{ else if $isProjects }}
+      {{ if $pages }}
+        {{ range $groups }}
+          {{ if .pages }}
+            {{ $group := . }}
+            <section class="pf-group" id="{{ $group.id }}" aria-labelledby="group-{{ $group.id }}">
+              <div class="pf-group-head">
+                <div>
+                  <h2 id="group-{{ $group.id }}">{{ $group.name }}</h2>
+                  <p>{{ $group.blurb }}</p>
+                </div>
+                <span class="pf-group-count">{{ len $group.pages }} {{ if eq (len $group.pages) 1 }}project{{ else }}projects{{ end }}</span>
+              </div>
+              <div class="pf-card-grid">
+                {{ range $group.pages }}
+                  {{ partial "portfolio/card.html" (dict "page" . "kind" "project" "category" $group.name "showCategory" false) }}
+                {{ end }}
+              </div>
+            </section>
+          {{ end }}
+        {{ end }}
+      {{ else if not .Content }}
+        <div class="pf-empty"><p>No projects are published here yet.</p></div>
+      {{ end }}
+    {{ else }}
+      {{ if or $listedProjects $listedNotes }}
+        {{ with $listedProjects }}
+          <div class="pf-card-grid pf-card-grid--archive">
+            {{ range . }}
+              {{ partial "portfolio/card.html" (dict "page" . "kind" "project") }}
+            {{ end }}
+          </div>
+        {{ end }}
+        {{ with $listedNotes }}
+          <div class="pf-note-list{{ if $listedProjects }} pf-note-list--spaced{{ end }}">
+            {{ range . }}
+              {{ partial "portfolio/card.html" (dict "page" . "kind" "note") }}
+            {{ end }}
+          </div>
+        {{ end }}
+      {{ else }}
+        <div class="pf-empty"><p>Nothing published here yet.</p></div>
+      {{ end }}
+    {{ end }}
+
+    {{ if $canPaginate }}
+      {{ if gt .Paginator.TotalPages 1 }}
+        <nav class="pf-pager" aria-label="Pagination">
+          {{ with .Paginator.Prev }}
+            <a href="{{ .URL }}">&larr; Newer</a>
+          {{ else }}
+            <span aria-hidden="true"></span>
+          {{ end }}
+          <span class="pf-pager-status">Page {{ .Paginator.PageNumber }} of {{ .Paginator.TotalPages }}</span>
+          {{ with .Paginator.Next }}
+            <a href="{{ .URL }}">Older &rarr;</a>
+          {{ else }}
+            <span aria-hidden="true"></span>
+          {{ end }}
+        </nav>
+      {{ end }}
+    {{ end }}
+  </div>
+{{ end }}

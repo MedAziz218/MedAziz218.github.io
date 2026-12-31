@@ -1,0 +1,31 @@
+{{ define "main" }}
+  {{- $projectsURL := "/projects/" | relLangURL -}}
+  {{- with site.GetPage "/projects" -}}{{- $projectsURL = .RelPermalink -}}
+  {{- else -}}{{- with site.GetPage "/project" -}}{{- $projectsURL = .RelPermalink -}}{{- end -}}{{- end -}}
+  {{- $postsURL := "/posts/" | relLangURL -}}
+  {{- with site.GetPage "/posts" -}}{{- $postsURL = .RelPermalink -}}
+  {{- else -}}{{- with site.GetPage "/notes" -}}{{- $postsURL = .RelPermalink -}}{{- end -}}{{- end -}}
+  {{- $homeURL := "" | relLangURL -}}
+
+  <section class="pf-notfound" aria-labelledby="pf-404-title">
+    <p class="pf-404-code" aria-hidden="true">404</p>
+    <div class="pf-notfound-copy">
+      <p class="pf-kicker">Off the board</p>
+      <h1 id="pf-404-title">This page isn&apos;t here.</h1>
+      <p class="pf-lead">
+        The address may have changed, or the page was never published. Let&apos;s get you back to something real.
+      </p>
+      <div class="pf-actions">
+        <a class="pf-btn pf-btn--primary" href="{{ $homeURL }}">
+          <span>Back home</span>
+          {{ partial "icon.html" "arrow-right" }}
+        </a>
+        <a class="pf-btn pf-btn--ghost" href="{{ $projectsURL }}">Projects</a>
+        <a class="pf-btn pf-btn--ghost" href="{{ $postsURL }}">Posts</a>
+      </div>
+      <p class="pf-404-hint">
+        Looking for a draft? Drafts stay out of the public site until they are ready.
+      </p>
+    </div>
+  </section>
+{{ end }}
